@@ -1,0 +1,163 @@
+/**
+- Project Name: Prompt Quizzer - A Quiz Game (Web Dev I Lab Assignment 4)
+- File Name: quiz.js
+- Author: Pradyuman
+- Description: An interactive browser-console JavaScript quiz game featuring
+-              input normalization, live hints, immediate feedback, high-score
+-              tracking via localStorage, and a replay option.
+ */
+
+// 1. Predefined array of quiz question objects
+const quizQuestions = [
+  {
+    question: "What is the capital of France?",
+    answer: "paris",
+    hint: "It is famous for the Eiffel Tower."
+  },
+  {
+    question: "Which planet is known as the Red Planet?",
+    answer: "mars",
+    hint: "It is the fourth planet from the Sun."
+  },
+  {
+    question: "What is 5 + 7?",
+    answer: "12",
+    hint: "It equals one dozen."
+  },
+  {
+    question: "Who is the President of Russia?",
+    answer: "vladimir putin",
+    hint: "His first name is Vladimir."
+  },
+  {
+    question: "Which programming language is primarily used for web page interactivity?",
+    answer: "javascript",
+    hint: "Often abbreviated as JS."
+  },
+  {
+    question: "What does HTML stand for?",
+    answer: "hypertext markup language",
+    hint: "HyperText ______ Language."
+  },
+  {
+    question: "Which CSS property is used to change the text color of an element?",
+    answer: "color",
+    hint: "It is a single 5-letter word (American spelling)."
+  }
+];
+
+// Helper function to normalize text (lowercase, trimmed, single spaces)
+function normalizeText(text) {
+  return text.toLowerCase().trim().replace(/\s+/g, " ");
+}
+
+// Helper function to safely read/update high score in localStorage
+function updateHighScore(currentScore, totalQuestions) {
+  const storageKey = "promptQuizzerHighScore";
+  let previousBest = 0;
+
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved !== null) {
+      previousBest = parseInt(saved, 10) || 0;
+    }
+    if (currentScore > previousBest) {
+      localStorage.setItem(storageKey, String(currentScore));
+      return { bestScore: currentScore, isNewRecord: true, total: totalQuestions };
+    }
+  } catch (err) {
+    return { bestScore: currentScore, isNewRecord: false, total: totalQuestions };
+  }
+
+  return { bestScore: previousBest, isNewRecord: false, total: totalQuestions };
+}
+
+// Helper function to return a performance message based on percentage
+function getPerformanceMessage(score, total) {
+  const percentage = (score / total) * 100;
+  if (percentage === 100) return "Outstanding! Perfect score!";
+  if (percentage >= 70) return "Great job! You know your stuff.";
+  if (percentage >= 40) return "Good effort! Keep practicing.";
+  return "Nice try! Review the answers and give it another shot.";
+}
+
+// 2. Main function to run the quiz
+function runQuiz() {
+  // 3. Score initialization
+  let score = 0;
+  const totalQuestions = quizQuestions.length;
+
+  alert(
+    "Welcome to Prompt Quizzer, Pradyuman!\n" +
+    `You will be asked ${totalQuestions} questions.\n` +
+    "Type your answer in the prompt box and press OK.\n" +
+    "(Tip: Type 'hint' at any question if you get stuck!)"
+  );
+
+  // 4. Loop through each question using a while loop
+  let i = 0;
+  while (i < totalQuestions) {
+    const currentItem = quizQuestions[i];
+
+    // 5. Prompt for user input
+    const userInput = prompt(
+      `Question ${i + 1} of ${totalQuestions}:\n${currentItem.question}\n\n(Type 'hint' for a clue)`
+    );
+
+    // Handle case where user clicks 'Cancel'
+    if (userInput === null) {
+      const confirmQuit = confirm("Do you want to exit the quiz early?");
+      if (confirmQuit) {
+        alert(`Quiz exited early. Current score: ${score} / ${totalQuestions}`);
+        return;
+      }
+      continue; // Re-ask the same question without advancing i
+    }
+
+    // 6. Normalize user input and stored answer
+    const normalizedInput = normalizeText(userInput);
+    const normalizedAnswer = normalizeText(currentItem.answer);
+
+    // Check if the player asked for a hint
+    if (normalizedInput === "hint") {
+      alert(`Hint: ${currentItem.hint}`);
+      continue; // Re-ask the same question after showing the hint
+    }
+
+    // 7. Check the answer & 8. Provide immediate feedback
+    if (normalizedInput === normalizedAnswer) {
+      score++;
+      alert(`Correct!\nCurrent Score: ${score} / ${i + 1}`);
+    } else {
+      alert(
+        `Wrong!\n` +
+        `The correct answer is: ${currentItem.answer}\n` +
+        `Current Score: ${score} / ${i + 1}`
+      );
+    }
+
+    i++; // Advance to the next question
+  }
+
+  // 9. Display the final score, performance rating, and localStorage high score
+  const record = updateHighScore(score, totalQuestions);
+  const rankMessage = getPerformanceMessage(score, totalQuestions);
+  const recordText = record.isNewRecord
+    ? `New High Score: ${record.bestScore} / ${totalQuestions}!`
+    : `Best Score Recorded: ${record.bestScore} / ${totalQuestions}`;
+
+  alert(
+    `Quiz Over!\n` +
+    `Your Final Score: ${score} out of ${totalQuestions}\n` +
+    `${rankMessage}\n` +
+    `${recordText}`
+  );
+
+  // Optional replay prompt
+  if (confirm("Would you like to play Prompt Quizzer again?")) {
+    runQuiz();
+  }
+}
+
+// 10. Start the quiz automatically when pasted into the browser console
+runQuiz();
